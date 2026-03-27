@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ouinayzi.blog | Astronomy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stars-container"></div>
+
+  <div id="loader" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction:column; color:white;">
+    <div style="width:50px; height:50px; border:4px solid var(--glass-border); border-top:4px solid var(--accent-blue); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:1rem;"></div>
+    <h2>Communicating with the Cosmos...</h2>
+  </div>
+  <style>@keyframes spin { 100% { transform:rotate(360deg); } }</style>
+
+  <nav class="glass-panel navbar">
+    <div class="logo">
+      <span style="font-size: 1.5rem; margin-right: 0.5rem;">🔭</span> 
+      Ouinayzi<span style="color: var(--accent-blue);">.blog</span>
+    </div>
+    <div class="nav-links" id="main-nav-links">
+      <a href="#" id="link-home" onclick="navigate('home')">Home</a>
+      <a href="#" id="link-articles" onclick="navigate('articles')">Articles</a>
+      <a href="#" id="link-astrophotography" onclick="navigate('astrophotography')">Astrophotography</a>
+      <!-- auth links injected here -->
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="view-home" class="view animate-fade-in active">
+      <section class="hero">
+        <h1>Explore the Cosmos</h1>
+        <p>Welcome to Ouinayzi.blog. A cosmic corner for astronomy enthusiasts, stargazers, and astrophotographers to share the wonders of the universe.</p>
+        <div class="hero-buttons">
+          <button class="btn" onclick="navigate('articles')">Read Articles</button>
+          <button class="btn outline" onclick="navigate('astrophotography')">View Astrophotography</button>
+        </div>
+      </section>
+      <div class="grid">
+        <div id="home-article"></div>
+        <div id="home-photo"></div>
+      </div>
+    </div>
+
+    <div id="view-articles" class="view animate-fade-in">
+      <header class="section-header">
+        <h1>📖 Astronomy Articles</h1>
+        <p>Dive into the mysteries of space with our collection of astronomy articles.</p>
+      </header>
+      <div id="articles-container" class="stack"></div>
+    </div>
+
+    <div id="view-astrophotography" class="view animate-fade-in">
+      <header class="section-header">
+        <h1>📸 Astrophotography Gallery</h1>
+        <p>A dedicated space for astrophotographers to share their captures of the cosmos.</p>
+      </header>
+      <div id="photos-container" class="grid grid-2"></div>
+    </div>
+
+    <div id="view-auth" class="view animate-fade-in">
+       <div class="glass-panel" style="max-width: 400px; margin: 4rem auto; padding: 2rem;">
+         <h2 id="auth-title" style="margin-bottom: 2rem; text-align: center;">Join the Cosmos</h2>
+         <form id="auth-form" onsubmit="handleAuth(event)">
+           <div class="form-group">
+             <label>Username</label>
+             <input type="text" id="auth-username" required autocomplete="username">
+           </div>
+           <div class="form-group">
+             <label>Password (Min 8 chars)</label>
+             <input type="password" id="auth-password" required minlength="8" autocomplete="new-password">
+           </div>
+           <p id="auth-error" style="color: #ff3a3a; font-size: 0.9rem; margin-bottom: 1rem; display: none;"></p>
+           <button type="submit" class="btn" style="width: 100%; margin-bottom: 1rem;" id="auth-submit-btn">Register</button>
+           <div style="text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+             <span id="auth-toggle-text">Already have an account?</span> 
+             <a href="#" onclick="toggleAuthMode()" style="color: var(--accent-blue);">Login here</a>
+           </div>
+         </form>
+       </div>
+    </div>
+
+    <div id="view-profile" class="view animate-fade-in">
+      <div class="glass-panel" style="padding: 3rem; margin-bottom: 3rem; text-align: center;">
+         <div class="profile-pic-container">
+           <img id="profile-img" src="" alt="Profile Picture">
+           <label for="profile-pic-upload" class="upload-btn" id="upload-btn-label" style="display:none;">📷</label>
+           <input type="file" id="profile-pic-upload" accept="image/*" style="display:none;" onchange="handleProfilePic(event)">
+         </div>
+         <h2 id="profile-username" style="font-size: 2.5rem; margin-bottom: 1rem;"></h2>
+         
+         <div id="profile-bio-display" style="max-width: 600px; margin: 0 auto 2rem; color: var(--text-muted); line-height: 1.6; white-space: pre-wrap;"></div>
+         
+         <div id="profile-edit-form" style="display:none; max-width: 600px; margin: 0 auto 2rem;">
+            <textarea id="profile-bio-input" rows="4" placeholder="Tell the universe about yourself..."></textarea>
+            <br>
+            <button class="btn" onclick="saveProfile()" style="margin-top:1rem;">Save Profile</button>
+         </div>
+         
+         <button class="btn outline" id="toggle-edit-btn" onclick="toggleEditProfile()">Edit Profile</button>
+      </div>
+      <h3 style="margin-bottom: 1.5rem;">Your Posts</h3>
+      <div id="user-posts-container" class="grid"></div>
+    </div>
+
+    <div id="view-create" class="view animate-fade-in">
+      <div class="glass-panel" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+        <h2 style="margin-bottom: 2rem;">Create a New Post</h2>
+        <form id="create-post-form" onsubmit="handleCreatePost(event)">
+          <div class="form-group">
+            <label>Post Type</label>
+            <select id="post-type" onchange="togglePostFields()" required>
+              <option value="article">Article</option>
+              <option value="astrophoto">Astrophotography</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="post-title" required>
+          </div>
+
+          <div id="fields-article">
+             <div class="form-group">
+               <label>Thumbnail Image (Optional)</label>
+               <input type="file" id="article-thumb" accept="image/*">
+             </div>
+             <div class="form-group">
+               <label>Excerpt (Short summary)</label>
+               <textarea id="article-excerpt" rows="2"></textarea>
+             </div>
+             <div class="form-group">
+               <label>Main Content</label>
+               <textarea id="article-content" rows="6" placeholder="Write your cosmic thoughts here..."></textarea>
+             </div>
+             <div class="form-group">
+               <label>Inline Illustration (Optional)</label>
+               <input type="file" id="article-inline-img" accept="image/*">
+               <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">This will be displayed inside your article.</p>
+             </div>
+          </div>
+
+          <div id="fields-astrophoto" style="display: none;">
+             <div class="form-group">
+               <label>Main Photo (Required)</label>
+               <input type="file" id="photo-file" accept="image/*">
+             </div>
+             <div class="form-group">
+               <label>Acquisition Details (Equipment, Exposure, Processing)</label>
+               <textarea id="photo-details" rows="6" placeholder="Equipment: Sky-Watcher HEQ5..."></textarea>
+             </div>
+          </div>
+          
+          <button type="submit" class="btn" style="margin-top: 1rem;">Publish to the Universe</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
